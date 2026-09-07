@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Generative UI agent demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c1f24; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --ok:#16a34a; --bad:#dc2626; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; gap:12px; align-items:center; padding:12px 16px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:16px; margin:0 8px 0 0; }
+  header label { color:var(--muted); }
+  select, input, button { font:inherit; }
+  input[type=text] { flex:1; min-width:260px; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
+  button { padding:8px 12px; border:1px solid var(--line); background:var(--card); border-radius:8px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.ok { background:var(--ok); color:#fff; border-color:var(--ok); }
+  button.bad { background:var(--bad); color:#fff; border-color:var(--bad); }
+  button:disabled { opacity:.5; cursor:default; }
+  main { display:grid; grid-template-columns: 1fr 1.2fr 0.9fr; gap:12px; padding:12px 16px; }
+  @media (max-width: 1100px) { main { grid-template-columns:1fr; } }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; min-height:320px; display:flex; flex-direction:column; }
+  section h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0; padding:10px 12px; border-bottom:1px solid var(--line); }
+  .body { padding:12px; overflow:auto; flex:1; }
+  .msg { padding:8px 10px; border-radius:10px; margin:6px 0; max-width:95%; white-space:pre-wrap; }
+  .msg.user { background:#e0e7ff; margin-left:auto; }
+  .msg.assistant { background:#f3f4f6; }
+  .chip { display:inline-block; font-size:12px; padding:2px 8px; border-radius:999px; background:#fef3c7; color:#92400e; margin:4px 0; }
+  .chip.done { background:#dcfce7; color:#166534; }
+  .slot { margin-bottom:12px; }
+  .slot-label { font-size:11px; color:var(--muted); margin-bottom:4px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:12px; background:#fff; }
+  .card h3 { margin:0 0 8px; font-size:15px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .metric { flex:1; min-width:110px; background:#f9fafb; border-radius:8px; padding:8px 10px; }
+  .metric .label { font-size:11px; color:var(--muted); }
+  .metric .value { font-size:20px; font-weight:600; }
+  .weather .temp { font-size:36px; font-weight:600; }
+  .weather ul { margin:8px 0 0; padding-left:18px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { font-size:12px; color:var(--muted); }
+  .bars { display:flex; align-items:flex-end; gap:8px; height:120px; margin:8px 0; }
+  .bar { flex:1; background:var(--accent); border-radius:4px 4px 0 0; position:relative; min-width:20px; }
+  .bar span { position:absolute; bottom:-18px; left:0; right:0; text-align:center; font-size:11px; color:var(--muted); }
+  .bar b { position:absolute; top:-18px; left:0; right:0; text-align:center; font-size:11px; }
+  .progress { height:10px; background:#e5e7eb; border-radius:999px; overflow:hidden; margin-top:6px; }
+  .progress div { height:100%; background:var(--accent); transition:width .3s; }
+  .dialog { border:2px solid #f59e0b; background:#fffbeb; }
+  .dialog .actions { display:flex; gap:8px; margin-top:10px; }
+  .dialog.resolved { opacity:.6; border-color:var(--line); background:#fff; }
+  .receipt dt { font-size:11px; color:var(--muted); }
+  .receipt dd { margin:0 0 8px; font-weight:600; }
+  iframe { width:100%; min-height:220px; border:1px dashed #f59e0b; border-radius:10px; background:#fff; }
+  pre { margin:0; font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; white-space:pre-wrap; word-break:break-word; }
+  .log div { padding:2px 0; border-bottom:1px dotted var(--line); font:12px ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .log .t { color:var(--accent); }
+  .status { font-size:12px; color:var(--muted); }
+  .hint { color:var(--muted); font-size:12px; padding:0 16px 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Generative UI agent demo</h1>
+  <label>flavor <select id="flavor">
+    <option value="static">static — agent fills a registered component</option>
+    <option value="declarative">declarative — agent assembles a layout from the registry</option>
+    <option value="open-ended">open-ended — agent returns raw HTML (sandboxed)</option>
+  </select></label>
+  <input id="message" type="text" value="weather in Lisbon" placeholder="Ask the agent…">
+  <button class="primary" id="send">Run</button>
+  <span class="status" id="status">idle</span>
+</header>
+<div class="hint">Try: <a href="#" data-q="weather in Lisbon">weather in Lisbon</a> ·
+  <a href="#" data-q="transfer $250 to Alice">transfer $250 to Alice</a> (pauses for approval) ·
+  <a href="#" data-q="sales report for EMEA">sales report for EMEA</a> (progress + table + chart)</div>
+<main>
+  <section><h2>Conversation</h2><div class="body" id="transcript"></div></section>
+  <section><h2>Surface — components rendered by the agent</h2><div class="body" id="surface"></div></section>
+  <section>
+    <h2>Shared state (STATE_SNAPSHOT / STATE_DELTA)</h2><div class="body"><pre id="state">{}</pre></div>
+    <h2>Event log</h2><div class="body log" id="log"></div>
+  </section>
+</main>
+
+<script>
+// ------------------------------------------------------------------ registry
+// Pre-built renderers. The agent never sends markup for these; it sends a
+// component name + props (static) or a tree of registry nodes (declarative).
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const renderers = {
+  WeatherCard(p) {
+    const f = (p.forecast || []).map(d => `<li>${esc(d.day)}: ${esc(d.condition)}, ${esc(d.high_c)}/${esc(d.low_c)} °C</li>`).join('');
+    return `<div class="card weather"><h3>${esc(p.city)}</h3><div class="temp">${esc(p.temp_c)} °C</div><div>${esc(p.condition)}</div><ul>${f}</ul></div>`;
+  },
+  ConfirmationDialog(p) {
+    const done = p.resolved ? ' resolved' : '';
+    const dis = p.resolved ? 'disabled' : '';
+    return `<div class="card dialog${done}" data-dialog="${esc(p.dialog_id)}"><h3>${esc(p.title)}</h3><div>${esc(p.body)}</div>
+      <div class="actions"><button class="ok" ${dis} onclick="decide('${esc(p.dialog_id)}','approve')">${esc(p.approve_label || 'Approve')}</button>
+      <button class="bad" ${dis} onclick="decide('${esc(p.dialog_id)}','reject')">${esc(p.reject_label || 'Reject')}</button></div>
+      <div class="status">${p.resolved ? 'decision sent' : 'the agent is waiting for your decision'}</div></div>`;
+  },
+  ProgressIndicator(p) {
+    return `<div class="card"><div>${esc(p.label)} <b>${Math.round(p.percent)}%</b></div><div class="progress"><div style="width:${Math.max(0, Math.min(100, p.percent))}%"></div></div></div>`;
+  },
+  DataTable(p) {
+    const head = (p.columns || []).map(c => `<th>${esc(c)}</th>`).join('');
+    const rows = (p.rows || []).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+    return `<div class="card">${p.title ? `<h3>${esc(p.title)}</h3>` : ''}<table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  },
+  BarChart(p) {
+    const max = Math.max(1, ...(p.series || []).map(s => Number(s.value) || 0));
+    const bars = (p.series || []).map(s => `<div class="bar" style="height:${(100 * (Number(s.value) || 0) / max)}%"><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('');
+    return `<div class="card">${p.title ? `<h3>${esc(p.title)}</h3>` : ''}<div class="bars">${bars}</div><div style="height:16px"></div></div>`;
+  },
+  Receipt(p) {
+    const lines = (p.lines || []).map(l => `<dt>${esc(l.label)}</dt><dd>${esc(l.value)}</dd>`).join('');
+    return `<div class="card receipt"><h3>${esc(p.title)}</h3><dl>${lines}</dl>${p.reference ? `<div class="status">ref ${esc(p.reference)}</div>` : ''}</div>`;
+  },
+};
+
+// Declarative primitives: a tiny layout language. Unknown nodes render as an error box.
+function renderNode(node) {
+  const p = node.props || {};
+  const kids = (node.children || []).map(renderNode).join('');
+  switch (node.type) {
+    case 'Card': return `<div class="card">${p.title ? `<h3>${esc(p.title)}</h3>` : ''}${kids}</div>`;
+    case 'Row': return `<div class="row">${kids}</div>`;
+    case 'Heading': return `<h4 style="margin:10px 0 4px">${esc(p.text)}</h4>`;
+    case 'Text': return `<p style="margin:4px 0">${esc(p.text)}</p>`;
+    case 'Metric': return `<div class="metric"><div class="label">${esc(p.label)}</div><div class="value">${esc(p.value)}</div></div>`;
+    case 'List': return `<ul>${(p.items || []).map(i => `<li>${esc(i)}</li>`).join('')}</ul>`;
+    default:
+      if (renderers[node.type]) return renderers[node.type](p);
+      return `<div class="card" style="border-color:var(--bad)">unknown node ${esc(node.type)}</div>`;
+  }
+}
+
+// ------------------------------------------------------------------ surface
+const slots = {};            // slot -> {flavor, component, props, layout, html}
+const surface = document.getElementById('surface');
+
+function paintSlot(slot) {
+  const s = slots[slot];
+  let el = document.getElementById('slot-' + slot);
+  if (!el) {
+    el = document.createElement('div'); el.className = 'slot'; el.id = 'slot-' + slot;
+    surface.prepend(el);
+  }
+  let inner;
+  if (s.flavor === 'open-ended') {
+    inner = `<iframe sandbox="" srcdoc="${esc(s.html)}"></iframe>`;
+  } else if (s.flavor === 'declarative') {
+    inner = renderNode(s.layout);
+  } else {
+    const r = renderers[s.component];
+    inner = r ? r(s.props) : `<div class="card" style="border-color:var(--bad)">unknown component ${esc(s.component)}</div>`;
+  }
+  el.innerHTML = `<div class="slot-label">slot “${esc(slot)}” · ${esc(s.flavor)}${s.component ? ' · ' + esc(s.component) : ''}</div>${inner}`;
+}
+
+function uiRender(v) {
+  slots[v.slot] = { flavor: v.flavor, component: v.component, props: v.props || {}, layout: v.layout, html: v.html };
+  paintSlot(v.slot);
+}
+function uiUpdate(v) {
+  const s = slots[v.slot]; if (!s) return;
+  s.props = Object.assign({}, s.props, v.props || {});
+  paintSlot(v.slot);
+}
+
+// ------------------------------------------------------------------ state
+let state = {};
+function applyPatch(ops) {
+  for (const op of ops) {
+    const parts = op.path.split('/').slice(1);
+    let cur = state;
+    for (let i = 0; i < parts.length - 1; i++) { if (cur[parts[i]] == null) cur[parts[i]] = {}; cur = cur[parts[i]]; }
+    const key = parts[parts.length - 1];
+    if (op.op === 'remove') delete cur[key]; else cur[key] = op.value;
+  }
+  document.getElementById('state').textContent = JSON.stringify(state, null, 2);
+}
+
+// ------------------------------------------------------------------ transcript + log
+const transcript = document.getElementById('transcript');
+const log = document.getElementById('log');
+const messages = {};
+function addMessage(role, text) { const d = document.createElement('div'); d.className = 'msg ' + role; d.textContent = text; transcript.appendChild(d); transcript.scrollTop = transcript.scrollHeight; return d; }
+function logEvent(e) { const d = document.createElement('div'); const { type, timestamp, ...rest } = e; d.innerHTML = `<span class="t">${esc(type)}</span> ${esc(JSON.stringify(rest)).slice(0, 220)}`; log.prepend(d); }
+const setStatus = t => document.getElementById('status').textContent = t;
+
+function handle(e) {
+  logEvent(e);
+  switch (e.type) {
+    case 'RUN_STARTED': setStatus(`run ${e.run_id} · ${e.flavor}`); break;
+    case 'RUN_FINISHED': setStatus(`finished (${e.outcome})`); break;
+    case 'RUN_ERROR': setStatus('error: ' + e.message); addMessage('assistant', '⚠ ' + e.message); break;
+    case 'TEXT_MESSAGE_START': messages[e.message_id] = addMessage('assistant', ''); break;
+    case 'TEXT_MESSAGE_CONTENT': if (messages[e.message_id]) messages[e.message_id].textContent += e.delta; break;
+    case 'TOOL_CALL_START': { const c = document.createElement('div'); c.className = 'chip'; c.id = 'tool-' + e.tool_call_id; c.textContent = '⚙ ' + e.tool_call_name; transcript.appendChild(c); break; }
+    case 'TOOL_CALL_ARGS': { const c = document.getElementById('tool-' + e.tool_call_id); if (c) c.textContent += ' ' + JSON.stringify(e.delta); break; }
+    case 'TOOL_CALL_RESULT': { const c = document.getElementById('tool-' + e.tool_call_id); if (c) c.classList.add('done'); break; }
+    case 'STATE_SNAPSHOT': state = e.snapshot; document.getElementById('state').textContent = JSON.stringify(state, null, 2); break;
+    case 'STATE_DELTA': applyPatch(e.delta); break;
+    case 'CUSTOM':
+      if (e.name === 'ui.render') uiRender(e.value);
+      else if (e.name === 'ui.update') uiUpdate(e.value);
+      else if (e.name === 'ui.await_decision') setStatus(`waiting for your decision (${e.value.timeout_s}s)`);
+      break;
+  }
+}
+
+// ------------------------------------------------------------------ transport
+async function run() {
+  const message = document.getElementById('message').value.trim();
+  const flavor = document.getElementById('flavor').value;
+  if (!message) return;
+  addMessage('user', message);
+  document.getElementById('send').disabled = true;
+  try {
+    const res = await fetch('/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, flavor }) });
+    if (!res.ok) { addMessage('assistant', '⚠ ' + (await res.text())); return; }
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf('\n\n')) >= 0) {
+        const frame = buf.slice(0, idx); buf = buf.slice(idx + 2);
+        for (const line of frame.split('\n')) if (line.startsWith('data: ')) handle(JSON.parse(line.slice(6)));
+      }
+    }
+  } catch (err) { addMessage('assistant', '⚠ ' + err); }
+  finally { document.getElementById('send').disabled = false; }
+}
+
+// The bidirectional half: the dialog's answer goes back on a separate request
+// and is delivered to the run that is blocked waiting for it.
+async function decide(dialogId, decision) {
+  await fetch('/decision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dialog_id: dialogId, decision }) });
+  const s = slots.dialog; if (s && s.props.dialog_id === dialogId) { s.props.resolved = true; paintSlot('dialog'); }
+}
+
+document.getElementById('send').onclick = run;
+document.getElementById('message').addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+document.querySelectorAll('.hint a').forEach(a => a.onclick = ev => { ev.preventDefault(); document.getElementById('message').value = a.dataset.q; run(); });
+</script>
+</body>
+</html>

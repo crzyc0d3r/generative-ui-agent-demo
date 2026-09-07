@@ -1,0 +1,1 @@
+# No third-party dependencies: backend, frontend and tests use the Python 3.9+ standard library only.
