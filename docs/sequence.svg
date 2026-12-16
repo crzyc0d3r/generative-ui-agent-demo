@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1110" viewBox="0 0 1080 1110" role="img" aria-labelledby="title description">
+  <title id="title">The agent waits for explicit approval in the browser before it executes the example transfer.</title>
+  <desc id="description">User (browser) → Frontend — "transfer $250 to Alice". Frontend → Server — POST /run {message, flavor}. Server → Agent — run(). Agent → Frontend — RUN_STARTED, STATE_SNAPSHOT (SSE). Agent → Frontend — TEXT_MESSAGE_* "needs your approval". Agent → Frontend — CUSTOM ui.render ConfirmationDialog (slot "dialog"). Agent → Frontend — CUSTOM ui.await_decision {dialog_id}. blocked on DecisionBus.wait(). User (browser) → Frontend — clicks Approve. Frontend → Server — POST /decision {dialog_id, approve}. Server → Agent — DecisionBus.submit(). Agent → Tools — execute_transfer(). Agent → Frontend — TOOL_CALL_START/ARGS/END/RESULT. Agent → Frontend — STATE_DELTA, CUSTOM ui.render Receipt (slot "main"). Agent → Frontend — RUN_FINISHED.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <rect x="1" y="1" width="1078" height="1108" rx="22" class="page"/>
+  <path class="edge dash" d="M121.6,123V1088" style="color:var(--border)"/>
+  <path class="edge dash" d="M330.8,123V1088" style="color:var(--border)"/>
+  <path class="edge dash" d="M540,123V1088" style="color:var(--border)"/>
+  <path class="edge dash" d="M749.2,123V1088" style="color:var(--border)"/>
+  <path class="edge dash" d="M958.4,123V1088" style="color:var(--border)"/>
+  <g class="ink"><rect class="node" x="25" y="22" width="193.2" height="101" rx="13"/><text x="121.6" y="78.5" class="main">User (browser)</text></g>
+  <g class="ink"><rect class="node" x="234.2" y="22" width="193.2" height="101" rx="13"/><text x="330.8" y="56.5" class="main">Frontend</text><text x="330.8" y="78.5" class="sub">static/index.html</text><text x="330.8" y="100.5" class="sub">component renderers</text></g>
+  <g class="ink"><rect class="node" x="443.4" y="22" width="193.2" height="101" rx="13"/><text x="540" y="67.5" class="main">Server</text><text x="540" y="89.5" class="sub">backend/server.py</text></g>
+  <g class="ink"><rect class="node" x="652.6" y="22" width="193.2" height="101" rx="13"/><text x="749.2" y="67.5" class="main">Agent</text><text x="749.2" y="89.5" class="sub">backend/agent.py</text></g>
+  <g class="ink"><rect class="node" x="861.8" y="22" width="193.2" height="101" rx="13"/><text x="958.4" y="67.5" class="main">Tools</text><text x="958.4" y="89.5" class="sub">backend/tools.py</text></g>
+  <g class="blue"><rect fill="var(--bg)" x="120.7" y="147" width="211" height="29" rx="8"/><text x="226.2" y="167.1" class="badge">"transfer $250 to Alice"</text><path class="edge" d="M121.6,182H321.8"/><circle cx="121.6" cy="182" r="4.1" fill="currentColor"/><path class="arrow" d="M319.8,177v10l11 -5Z"/></g>
+  <g class="blue"><rect fill="var(--bg)" x="311.4" y="209" width="248" height="29" rx="8"/><text x="435.4" y="229.1" class="badge">POST /run {message, flavor}</text><path class="edge" d="M330.8,244H531"/><circle cx="330.8" cy="244" r="4.1" fill="currentColor"/><path class="arrow" d="M529,239v10l11 -5Z"/></g>
+  <g class="blue"><rect fill="var(--bg)" x="614.6" y="271" width="60" height="29" rx="8"/><text x="644.6" y="291.1" class="badge">run()</text><path class="edge" d="M540,306H740.2"/><circle cx="540" cy="306" r="4.1" fill="currentColor"/><path class="arrow" d="M738.2,301v10l11 -5Z"/></g>
+  <g class="green"><rect fill="var(--bg)" x="366.5" y="333" width="347" height="29" rx="8"/><text x="540" y="353.1" class="badge">RUN_STARTED, STATE_SNAPSHOT (SSE)</text><path class="edge dash" d="M749.2,368H339.8"/><circle cx="749.2" cy="368" r="4.1" fill="currentColor"/><path class="arrow" d="M341.8,363v10l-11 -5Z"/></g>
+  <g class="green"><rect fill="var(--bg)" x="364.5" y="395" width="351" height="29" rx="8"/><text x="540" y="415.1" class="badge">TEXT_MESSAGE_* "needs your approval"</text><path class="edge dash" d="M749.2,430H339.8"/><circle cx="749.2" cy="430" r="4.1" fill="currentColor"/><path class="arrow" d="M341.8,425v10l-11 -5Z"/></g>
+  <g class="green"><rect fill="var(--bg)" x="311.5" y="457" width="457" height="29" rx="8"/><text x="540" y="477.1" class="badge">CUSTOM ui.render ConfirmationDialog (slot "dialog")</text><path class="edge dash" d="M749.2,492H339.8"/><circle cx="749.2" cy="492" r="4.1" fill="currentColor"/><path class="arrow" d="M341.8,487v10l-11 -5Z"/></g>
+  <g class="green"><rect fill="var(--bg)" x="376" y="519" width="328" height="29" rx="8"/><text x="540" y="539.1" class="badge">CUSTOM ui.await_decision {dialog_id}</text><path class="edge dash" d="M749.2,554H339.8"/><circle cx="749.2" cy="554" r="4.1" fill="currentColor"/><path class="arrow" d="M341.8,549v10l-11 -5Z"/></g>
+  <g class="violet"><rect class="node" x="37" y="581" width="1006" height="43" rx="12"/><text x="540" y="608.1" class="badge">blocked on DecisionBus.wait()</text></g>
+  <g class="blue"><rect fill="var(--bg)" x="156.7" y="643" width="139" height="29" rx="8"/><text x="226.2" y="663.1" class="badge">clicks Approve</text><path class="edge" d="M121.6,678H321.8"/><circle cx="121.6" cy="678" r="4.1" fill="currentColor"/><path class="arrow" d="M319.8,673v10l11 -5Z"/></g>
+  <g class="blue"><rect fill="var(--bg)" x="318.9" y="705" width="233" height="50" rx="8"/><text x="435.4" y="725.1" class="badge">POST /decision {dialog_id,</text><text x="435.4" y="746.1" class="badge">approve}</text><path class="edge" d="M330.8,761H531"/><circle cx="330.8" cy="761" r="4.1" fill="currentColor"/><path class="arrow" d="M529,756v10l11 -5Z"/></g>
+  <g class="blue"><rect fill="var(--bg)" x="549.1" y="788" width="191" height="29" rx="8"/><text x="644.6" y="808.1" class="badge">DecisionBus.submit()</text><path class="edge" d="M540,823H740.2"/><circle cx="540" cy="823" r="4.1" fill="currentColor"/><path class="arrow" d="M738.2,818v10l11 -5Z"/></g>
+  <g class="blue"><rect fill="var(--bg)" x="770.8" y="850" width="166" height="29" rx="8"/><text x="853.8" y="870.1" class="badge">execute_transfer()</text><path class="edge" d="M749.2,885H949.4"/><circle cx="749.2" cy="885" r="4.1" fill="currentColor"/><path class="arrow" d="M947.4,880v10l11 -5Z"/></g>
+  <g class="green"><rect fill="var(--bg)" x="369.5" y="912" width="341" height="29" rx="8"/><text x="540" y="932.1" class="badge">TOOL_CALL_START/ARGS/END/RESULT</text><path class="edge dash" d="M749.2,947H339.8"/><circle cx="749.2" cy="947" r="4.1" fill="currentColor"/><path class="arrow" d="M341.8,942v10l-11 -5Z"/></g>
+  <g class="green"><rect fill="var(--bg)" x="307" y="974" width="466" height="29" rx="8"/><text x="540" y="994.1" class="badge">STATE_DELTA, CUSTOM ui.render Receipt (slot "main")</text><path class="edge dash" d="M749.2,1009H339.8"/><circle cx="749.2" cy="1009" r="4.1" fill="currentColor"/><path class="arrow" d="M341.8,1004v10l-11 -5Z"/></g>
+  <g class="green"><rect fill="var(--bg)" x="468" y="1036" width="144" height="29" rx="8"/><text x="540" y="1056.1" class="badge">RUN_FINISHED</text><path class="edge dash" d="M749.2,1071H339.8"/><circle cx="749.2" cy="1071" r="4.1" fill="currentColor"/><path class="arrow" d="M341.8,1066v10l-11 -5Z"/></g>
+</svg>
