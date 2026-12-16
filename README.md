@@ -1,11 +1,8 @@
-# generative-ui-agent-demo
+# Generative UI for agents
 
-A small, dependency-free implementation of **Generative UI**: an agent that
-answers with *components*, not just text. A weather question comes back as
-a weather card, a money transfer pauses on a real confirmation dialog until
-you click, a long report shows a live progress bar and then a table and a
-chart — all streamed over a bidirectional event protocol, in three
-selectable flavors (static, declarative, open-ended).
+Stream interactive components from an agent to a browser. A weather request returns a card, a simulated transfer waits for confirmation, and a report shows progress before displaying its table and chart. Switch between static, declarative and open-ended rendering over the same bidirectional event protocol.
+
+[Run the project](#quick-start) · [Code map](#code-map)
 
 ## Why
 
@@ -43,30 +40,7 @@ illustration of the same ideas.
 
 ## How it works
 
-```mermaid
-sequenceDiagram
-    participant U as User (browser)
-    participant F as Frontend<br/>static/index.html<br/>component renderers
-    participant S as Server<br/>backend/server.py
-    participant A as Agent<br/>backend/agent.py
-    participant T as Tools<br/>backend/tools.py
-
-    U->>F: "transfer $250 to Alice"
-    F->>S: POST /run {message, flavor}
-    S->>A: run()
-    A-->>F: RUN_STARTED, STATE_SNAPSHOT (SSE)
-    A-->>F: TEXT_MESSAGE_* "needs your approval"
-    A-->>F: CUSTOM ui.render ConfirmationDialog (slot "dialog")
-    A-->>F: CUSTOM ui.await_decision {dialog_id}
-    Note over A: blocked on DecisionBus.wait()
-    U->>F: clicks Approve
-    F->>S: POST /decision {dialog_id, approve}
-    S->>A: DecisionBus.submit()
-    A->>T: execute_transfer()
-    A-->>F: TOOL_CALL_START/ARGS/END/RESULT
-    A-->>F: STATE_DELTA, CUSTOM ui.render Receipt (slot "main")
-    A-->>F: RUN_FINISHED
-```
+![The agent waits for explicit approval in the browser before it executes the example transfer.](docs/sequence.svg)
 
 - **Registry** (`backend/registry.py`): six components (`WeatherCard`,
   `ConfirmationDialog`, `ProgressIndicator`, `DataTable`, `BarChart`,
@@ -80,7 +54,7 @@ sequenceDiagram
   Server-Sent Events. `DecisionBus` carries dialog answers back to the run
   that is waiting for them.
 - **Agent** (`backend/agent.py`): scripted intents — *weather in X*,
-  *transfer $N to Y*, *sales report for Z* — that stream text, call the
+  `transfer $N to Y`, *sales report for Z* — that stream text, call the
   deterministic tools, and render the result in the requested flavor. The
   confirmation dialog is always a registered component regardless of
   flavor: an approval step must be a controlled element the app owns.
